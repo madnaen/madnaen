@@ -15,6 +15,7 @@ import RecommendationsSection from '@/components/RecommendationsSection';
 import Goals2025Section from '@/components/Goals2025Section';
 import ConnectSection from '@/components/ConnectSection';
 import PersonalitySection from '@/components/PersonalitySection';
+import GuestBook from '@/components/GuestBook';
 import ReadingProgress from '@/components/ReadingProgress';
 import BackToTop from '@/components/BackToTop';
 import CustomCursor from '@/components/CustomCursor';
@@ -72,6 +73,7 @@ export default function Home() {
             <ThoughtsSection />
             <PersonalitySection />
             <RecommendationsSection />
+            <GuestBook />
             <PortfolioFooter />
           </div>
         </motion.main>

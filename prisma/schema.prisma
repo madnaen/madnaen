@@ -1,0 +1,101 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("PRISMA_DATABASE_URL")
+}
+
+model GuestBook {
+  id        String   @id @default(cuid())
+  name      String
+  message   String
+  email     String?
+  website   String?
+  createdAt DateTime @default(now())
+  approved  Boolean  @default(false)
+  
+  @@map("guest_book")
+}
+
+model Thought {
+  id        String   @id @default(cuid())
+  content   String
+  category  String   @default("general") // general, quote, philosophy
+  author    String?  // for quotes
+  featured  Boolean  @default(false)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("thoughts")
+}
+
+model Goal {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  category    String   @default("2025") // 2025, personal, professional
+  completed   Boolean  @default(false)
+  priority    Int      @default(1) // 1-5
+  dueDate     DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("goals")
+}
+
+model Recommendation {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  category    String   // book, movie, music, tool, etc
+  link        String?
+  imageUrl    String?
+  rating      Int?     @default(5) // 1-5 stars
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("recommendations")
+}
+
+model Interest {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  category    String   @default("hobby") // hobby, skill, learning
+  level       String   @default("beginner") // beginner, intermediate, advanced
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("interests")
+}
+
+model Analytics {
+  id        String   @id @default(cuid())
+  page      String
+  event     String   // page_view, section_view, click, etc
+  data      Json?    // additional data
+  userAgent String?
+  ip        String?
+  createdAt DateTime @default(now())
+  
+  @@map("analytics")
+}
+
+model Setting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+  
+  @@map("settings")
+}

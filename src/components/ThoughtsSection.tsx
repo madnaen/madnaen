@@ -3,224 +3,285 @@
 import { motion } from 'framer-motion';
 import { Quote, Lightbulb, Brain, Clock } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import useSWR from 'swr';
+
+const fetcher = (url: string) => fetch(url).then(res => res.json());
 
 const ThoughtsSection = () => {
     const [currentThoughtIndex, setCurrentThoughtIndex] = useState(0);
+
+    // Fetch thoughts from database
+    const { data: thoughtsData } = useSWR('/api/admin/thoughts?active=true', fetcher);
+    const thoughts = thoughtsData?.data || [];
+
+    // Filter thoughts by category
+    const randomThoughts = thoughts.filter((t: any) => t.category === 'general');
+    const favoriteQuotes = thoughts.filter((t: any) => t.category === 'quote');
+    const philosophies = thoughts.filter((t: any) => t.category === 'philosophy');
 
     const fadeInUp = {
         initial: { opacity: 0, y: 30 },
         animate: { opacity: 1, y: 0 }
     };
 
-    const randomThoughts = [
+    // Fallback data if database is empty
+    const fallbackThoughts = [
         {
-            thought: "Kenapa kita lebih mudah memberikan nasihat ke orang lain dibanding mengikuti nasihat untuk diri sendiri?",
-            date: "3 days ago",
-            mood: "🤔",
-            category: "Self-reflection"
+            id: 'fallback-1',
+            content: "Kenapa kita lebih mudah memberikan nasihat ke orang lain dibanding mengikuti nasihat untuk diri sendiri?",
+            createdAt: new Date().toISOString(),
+            category: "general"
         },
         {
-            thought: "Playlist yang sama bisa terasa berbeda tergantung cuaca dan mood. Music is really a time machine.",
-            date: "1 week ago",
-            mood: "🎵",
-            category: "Music & Life"
+            id: 'fallback-2',
+            content: "Playlist yang sama bisa terasa berbeda tergantung cuaca dan mood. Music is really a time machine.",
+            createdAt: new Date().toISOString(),
+            category: "general"
         },
         {
-            thought: "The best conversations happen when both people are genuinely curious about each other's perspectives.",
-            date: "2 weeks ago",
-            mood: "💭",
-            category: "Human Connection"
+            id: 'fallback-3',
+            content: "The best conversations happen when both people are genuinely curious about each other's perspectives.",
+            createdAt: new Date().toISOString(),
+            category: "general"
         },
         {
-            thought: "Kadang solusi terbaik adalah tidak melakukan apa-apa dan membiarkan waktu mengerjakan tugasnya.",
-            date: "3 weeks ago",
-            mood: "⏰",
-            category: "Patience"
+            id: 'fallback-4',
+            content: "Kadang solusi terbaik adalah tidak melakukan apa-apa dan membiarkan waktu mengerjakan tugasnya.",
+            createdAt: new Date().toISOString(),
+            category: "general"
         }
     ];
 
-    const favoriteQuotes = [
+    const fallbackQuotes = [
         {
-            quote: "The best way to find out if you can trust somebody is to trust them.",
-            author: "Ernest Hemingway",
-            context: "On relationships and trust"
-        },
-        {
-            quote: "What we think, we become.",
-            author: "Buddha",
-            context: "On mindfulness and self-awareness"
-        },
-        {
-            quote: "The only way to do great work is to love what you do.",
+            id: 'quote-1',
+            content: "The only way to do great work is to love what you do.",
             author: "Steve Jobs",
-            context: "On passion and purpose"
+            category: "quote"
+        },
+        {
+            id: 'quote-2',
+            content: "Life is what happens to you while you're busy making other plans.",
+            author: "John Lennon",
+            category: "quote"
+        },
+        {
+            id: 'quote-3',
+            content: "The best way to find out if you can trust somebody is to trust them.",
+            author: "Ernest Hemingway",
+            category: "quote"
+        },
+        {
+            id: 'quote-4',
+            content: "What we think, we become.",
+            author: "Buddha",
+            category: "quote"
         }
     ];
 
-    const philosophies = [
+    const fallbackPhilosophies = [
         {
-            title: "Authentic Connection",
-            description: "Lebih baik punya sedikit hubungan yang dalam daripada banyak hubungan yang dangkal",
-            emoji: "🤝"
+            id: 'philosophy-1',
+            content: "Hidup adalah tentang menemukan keseimbangan antara ambisi dan kepuasan.",
+            category: "philosophy"
         },
         {
-            title: "Growth Mindset",
-            description: "Every setback is a setup for a comeback. Kegagalan adalah bagian dari proses belajar",
-            emoji: "🌱"
+            id: 'philosophy-2',
+            content: "Kegagalan bukan lawan dari kesuksesan, tapi bagian dari prosesnya.",
+            category: "philosophy"
         },
         {
-            title: "Present Moment",
-            description: "The only moment we truly have is now. Make it count with intentional actions",
-            emoji: "✨"
+            id: 'philosophy-3',
+            content: "Authentic connections matter more than networking.",
+            category: "philosophy"
+        },
+        {
+            id: 'philosophy-4',
+            content: "Growth happens when you're comfortable being uncomfortable.",
+            category: "philosophy"
         }
     ];
 
-    // Auto-rotate thoughts every 8 seconds
+    const displayThoughts = randomThoughts.length > 0 ? randomThoughts : fallbackThoughts;
+    const displayQuotes = favoriteQuotes.length > 0 ? favoriteQuotes : fallbackQuotes;
+    const displayPhilosophies = philosophies.length > 0 ? philosophies : fallbackPhilosophies;
+
+    // Auto-rotate thoughts every 5 seconds
     useEffect(() => {
-        const interval = setInterval(() => {
-            setCurrentThoughtIndex((prev) => (prev + 1) % randomThoughts.length);
-        }, 8000);
+        if (displayThoughts.length > 1) {
+            const interval = setInterval(() => {
+                setCurrentThoughtIndex((prev) => (prev + 1) % displayThoughts.length);
+            }, 5000);
+            return () => clearInterval(interval);
+        }
+    }, [displayThoughts.length]);
 
-        return () => clearInterval(interval);
-    }, [randomThoughts.length]);
+    const formatDate = (dateString: string) => {
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffTime = Math.abs(now.getTime() - date.getTime());
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        if (diffDays === 1) return 'yesterday';
+        if (diffDays < 7) return `${diffDays} days ago`;
+        if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+        return `${Math.floor(diffDays / 30)} months ago`;
+    };
 
     return (
-        <section className="max-w-4xl mx-auto px-6 py-16" data-section="thoughts">
-            <motion.div {...fadeInUp} className="space-y-12">
+        <section id="thoughts" className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-purple-50 to-indigo-100 dark:from-purple-900/20 dark:to-indigo-900/20">
+            <div className="max-w-6xl mx-auto">
                 {/* Header */}
-                <div className="text-center space-y-4">
-                    <motion.div
-                        {...fadeInUp}
-                        transition={{ duration: 0.8 }}
-                        className="flex items-center justify-center space-x-3"
-                    >
-                        <Brain className="w-8 h-8 text-[var(--accent)]" />
-                        <h2 className="font-serif text-3xl md:text-4xl text-[var(--foreground)]">
-                            Random Thoughts & Quotes
-                        </h2>
-                    </motion.div>
-
-                    <motion.p
-                        {...fadeInUp}
-                        transition={{ duration: 0.8, delay: 0.2 }}
-                        className="text-[var(--muted)] text-lg max-w-2xl mx-auto"
-                    >
-                        Thoughts yang muncul di kepala, quotes yang nyangkut di hati,
-                        dan filosofi hidup yang terus berkembang.
-                    </motion.p>
-                </div>
-
-                {/* Random Thoughts Carousel */}
                 <motion.div
-                    {...fadeInUp}
-                    transition={{ duration: 0.8, delay: 0.3 }}
-                    className="space-y-6"
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    className="text-center mb-16"
                 >
-                    <h3 className="font-serif text-xl text-[var(--foreground)] text-center flex items-center justify-center space-x-2">
-                        <Lightbulb className="w-5 h-5 text-[var(--accent)]" />
-                        <span>Random Thoughts</span>
-                    </h3>
-
-                    <div className="relative">
-                        <motion.div
-                            key={currentThoughtIndex}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.6 }}
-                            className="p-6 rounded-lg bg-[var(--card)] border border-[var(--border)] min-h-[120px] flex flex-col justify-center"
-                        >
-                            <div className="flex items-start space-x-4">
-                                <span className="text-2xl">{randomThoughts[currentThoughtIndex].mood}</span>
-                                <div className="flex-1">
-                                    <p className="text-[var(--foreground)] text-lg italic mb-3">
-                                        "{randomThoughts[currentThoughtIndex].thought}"
-                                    </p>
-                                    <div className="flex justify-between items-center text-sm text-[var(--muted)]">
-                                        <span className="bg-[var(--accent)]/10 text-[var(--accent)] px-2 py-1 rounded">
-                                            {randomThoughts[currentThoughtIndex].category}
-                                        </span>
-                                        <div className="flex items-center space-x-1">
-                                            <Clock className="w-3 h-3" />
-                                            <span>{randomThoughts[currentThoughtIndex].date}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </motion.div>
-
-                        {/* Progress dots */}
-                        <div className="flex justify-center space-x-2 mt-4">
-                            {randomThoughts.map((_, index) => (
-                                <button
-                                    key={index}
-                                    onClick={() => setCurrentThoughtIndex(index)}
-                                    className={`w-2 h-2 rounded-full transition-colors duration-300 ${index === currentThoughtIndex
-                                            ? 'bg-[var(--accent)]'
-                                            : 'bg-[var(--border)]'
-                                        }`}
-                                />
-                            ))}
+                    <div className="flex justify-center mb-4">
+                        <div className="p-3 bg-purple-100 dark:bg-purple-900 rounded-full">
+                            <Brain className="w-8 h-8 text-purple-600 dark:text-purple-400" />
                         </div>
                     </div>
+                    <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                        🧠 Thoughts, Quotes & Philosophies
+                    </h2>
+                    <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+                        Random thoughts that cross my mind, favorite quotes that inspire me, and personal philosophies that guide my journey.
+                    </p>
                 </motion.div>
 
-                {/* Favorite Quotes */}
-                <motion.div
-                    {...fadeInUp}
-                    transition={{ duration: 0.8, delay: 0.4 }}
-                    className="space-y-6"
-                >
-                    <h3 className="font-serif text-xl text-[var(--foreground)] text-center flex items-center justify-center space-x-2">
-                        <Quote className="w-5 h-5 text-[var(--accent)]" />
-                        <span>Quotes That Stick</span>
-                    </h3>
+                <div className="grid lg:grid-cols-3 gap-8">
+                    {/* Random Thoughts */}
+                    <motion.div
+                        variants={fadeInUp}
+                        initial="initial"
+                        whileInView="animate"
+                        viewport={{ once: true }}
+                        className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6"
+                    >
+                        <div className="flex items-center mb-6">
+                            <Lightbulb className="w-6 h-6 text-yellow-500 mr-2" />
+                            <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                                Random Thoughts
+                            </h3>
+                        </div>
 
-                    <div className="grid gap-4">
-                        {favoriteQuotes.map((quote, index) => (
-                            <motion.div
-                                key={index}
-                                {...fadeInUp}
-                                transition={{ duration: 0.6, delay: 0.5 + index * 0.1 }}
-                                className="p-4 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--accent)] transition-colors duration-300"
-                            >
-                                <blockquote className="text-[var(--foreground)] italic text-lg mb-2">
-                                    "{quote.quote}"
-                                </blockquote>
-                                <div className="flex justify-between items-center text-sm text-[var(--muted)]">
-                                    <cite className="not-italic font-medium">— {quote.author}</cite>
-                                    <span className="bg-[var(--border)] px-2 py-1 rounded text-xs">
-                                        {quote.context}
-                                    </span>
-                                </div>
-                            </motion.div>
-                        ))}
-                    </div>
-                </motion.div>
+                        {displayThoughts.length > 0 && (
+                            <div className="min-h-[200px] flex flex-col justify-between">
+                                <motion.div
+                                    key={currentThoughtIndex}
+                                    initial={{ opacity: 0, y: 20 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: 0.5 }}
+                                    className="flex-1"
+                                >
+                                    <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed mb-4">
+                                        "{displayThoughts[currentThoughtIndex].content}"
+                                    </p>
 
-                {/* Life Philosophies */}
-                <motion.div
-                    {...fadeInUp}
-                    transition={{ duration: 0.8, delay: 0.6 }}
-                    className="space-y-6"
-                >
-                    <h3 className="font-serif text-xl text-[var(--foreground)] text-center">Life Philosophies</h3>
+                                    <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                                        <div className="flex items-center">
+                                            <Clock className="w-3 h-3 mr-1" />
+                                            {displayThoughts[currentThoughtIndex].createdAt ?
+                                                formatDate(displayThoughts[currentThoughtIndex].createdAt) :
+                                                'recently'
+                                            }
+                                        </div>
+                                        <span className="text-lg">🤔</span>
+                                    </div>
+                                </motion.div>
 
-                    <div className="grid md:grid-cols-3 gap-4">
-                        {philosophies.map((philosophy, index) => (
-                            <motion.div
-                                key={index}
-                                {...fadeInUp}
-                                transition={{ duration: 0.6, delay: 0.7 + index * 0.1 }}
-                                className="p-4 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--accent)] transition-colors duration-300 text-center"
-                            >
-                                <div className="text-3xl mb-3">{philosophy.emoji}</div>
-                                <h4 className="font-semibold text-[var(--foreground)] mb-2">{philosophy.title}</h4>
-                                <p className="text-sm text-[var(--muted)]">{philosophy.description}</p>
-                            </motion.div>
-                        ))}
-                    </div>
-                </motion.div>
-            </motion.div>
+                                {displayThoughts.length > 1 && (
+                                    <div className="flex justify-center mt-4 space-x-1">
+                                        {displayThoughts.map((_, index) => (
+                                            <button
+                                                key={index}
+                                                onClick={() => setCurrentThoughtIndex(index)}
+                                                className={`w-2 h-2 rounded-full transition-colors ${index === currentThoughtIndex
+                                                        ? 'bg-yellow-500'
+                                                        : 'bg-gray-300 dark:bg-gray-600'
+                                                    }`}
+                                            />
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </motion.div>
+
+                    {/* Favorite Quotes */}
+                    <motion.div
+                        variants={fadeInUp}
+                        initial="initial"
+                        whileInView="animate"
+                        viewport={{ once: true }}
+                        transition={{ delay: 0.1 }}
+                        className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6"
+                    >
+                        <div className="flex items-center mb-6">
+                            <Quote className="w-6 h-6 text-blue-500 mr-2" />
+                            <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                                Favorite Quotes
+                            </h3>
+                        </div>
+
+                        <div className="space-y-6 max-h-80 overflow-y-auto">
+                            {displayQuotes.map((item, index) => (
+                                <motion.div
+                                    key={item.id}
+                                    initial={{ opacity: 0, x: -20 }}
+                                    whileInView={{ opacity: 1, x: 0 }}
+                                    viewport={{ once: true }}
+                                    transition={{ delay: index * 0.1 }}
+                                    className="border-l-4 border-blue-500 pl-4"
+                                >
+                                    <p className="text-gray-700 dark:text-gray-300 text-sm italic mb-2">
+                                        "{item.content}"
+                                    </p>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                                        — {item.author}
+                                    </p>
+                                </motion.div>
+                            ))}
+                        </div>
+                    </motion.div>
+
+                    {/* Life Philosophies */}
+                    <motion.div
+                        variants={fadeInUp}
+                        initial="initial"
+                        whileInView="animate"
+                        viewport={{ once: true }}
+                        transition={{ delay: 0.2 }}
+                        className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6"
+                    >
+                        <div className="flex items-center mb-6">
+                            <Brain className="w-6 h-6 text-purple-500 mr-2" />
+                            <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                                Life Philosophies
+                            </h3>
+                        </div>
+
+                        <div className="space-y-4">
+                            {displayPhilosophies.map((item, index) => (
+                                <motion.div
+                                    key={item.id}
+                                    initial={{ opacity: 0, y: 20 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true }}
+                                    transition={{ delay: index * 0.1 }}
+                                    className="p-4 bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 rounded-lg"
+                                >
+                                    <p className="text-gray-700 dark:text-gray-300 text-sm">
+                                        {item.content}
+                                    </p>
+                                </motion.div>
+                            ))}
+                        </div>
+                    </motion.div>
+                </div>
+            </div>
         </section>
     );
 };

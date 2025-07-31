@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 
 const AboutMeSection = () => {
-    const currentMood = "Lagi banyak menghabiskan waktu sendirian akhir-akhir ini, mencoba menyelesaikan tiga buku sekaligus dan menemukan kembali playlist lama. Rasanya campur aduk, tapi menyenangkan.";
+    const currentMood = "Lagi banyak menghabiskan waktu sendirian akhir-akhir ini, mencoba menyelesaikan pikiran terkait magang yang akan mulai. Rasanya campur aduk, tapi menyenangkan.";
 
     const fadeInUp = {
         initial: { opacity: 0, y: 30 },
